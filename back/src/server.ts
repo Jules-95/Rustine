@@ -21,10 +21,6 @@ const authController = new AuthController(authService);
 async function start() {
   await app.register(cors, { origin: true });
 
-  app.get("/api/health", async () => {
-    return { status: "ok" };
-  });
-
   pieceRoutes(app, pieceController);
   authRoutes(app, authController);
 

@@ -1,24 +1,27 @@
-import { createRouter, createWebHistory } from 'vue-router'
-import HomeView from '../views/HomeView.vue'
-import StockView from '@/views/StockView.vue'
+import { createRouter, createWebHistory } from "vue-router";
+import LoginView from "@/views/LoginView.vue";
+import StockView from "@/views/StockView.vue";
+import ClientView from "@/views/ClientView.vue";
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/',
-      name: 'home',
-      component: HomeView,
+      path: "/",
+      name: "login",
+      component: LoginView,
     },
     {
-      path: '/stock',
-      name: 'stock',
-      // route level code-splitting
-      // this generates a separate chunk (About.[hash].js) for this route
-      // which is lazy-loaded when the route is visited.
-      component: StockView
+      path: "/stock",
+      name: "stock",
+      component: StockView,
+    },
+    {
+      path: "/client",
+      name: "client",
+      component: ClientView,
     },
   ],
-})
+});
 
-export default router
+export default router;
