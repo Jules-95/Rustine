@@ -1,0 +1,5 @@
+[
+  { "id": "1", "nom": "Chambre à air", "prix": 6, "quantite": 20 },
+  { "id": "2", "nom": "Frein", "prix": 8, "quantite": 12 },
+  { "id": "3", "nom": "Câble de dérailleur", "prix": 4, "quantite": 15 }
+]

@@ -1,3 +1,4 @@
+// Entité métier : L'état de validité de la pièce
 export class Piece {
     constructor(
         public readonly id: string,
@@ -21,6 +22,7 @@ export class Piece {
         return this._quantite;
     }
 
+    // Lors dr la modif - revérification des règles 
     modifier(nom: string, prix: number, quantite: number): void {
         this.valider(nom, prix, quantite);
         this._nom= nom;
@@ -40,6 +42,7 @@ export class Piece {
         }
     }
 
+    // Appelé automatiquement par JSON stringify lors de l'enregistrement. 
     toJSON() {
         return {
             id: this.id,

@@ -1,5 +1,6 @@
 import { Piece } from '../entities/Piece';
 
+// Contrat d'accès aux pièces : Le service dépend de cette interface 
 export interface IPieceRepository {
   findAll(): Promise<Piece[]>;
   findById(id: string): Promise<Piece | null>;
