@@ -13,6 +13,13 @@ export class PieceService {
   }
 
   async creer(donnees: PieceInput): Promise<Piece> {
+    // Pas deux pièces avec le m^me nom
+    // Idée faudrait rediriger vers modifier pour mettre à jours les qtés
+    const pieces = await this.repository.findAll();
+    const existe = pieces.find((p) => p.nom.toLowerCase() === donnees.nom.toLowerCase());
+    if (existe) {
+        throw new Error('Cette pièce existe déja')
+    }
     // l'entité verifie les règles métiers, si elle échoue, rien est enregistré 
     const piece = new Piece(randomUUID(), donnees.nom, donnees.prix, donnees.quantite);
     await this.repository.save(piece);

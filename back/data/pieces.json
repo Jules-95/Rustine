@@ -1,5 +1,26 @@
 [
-  { "id": "1", "nom": "Chambre à air", "prix": 6, "quantite": 20 },
-  { "id": "2", "nom": "Frein", "prix": 8, "quantite": 12 },
-  { "id": "3", "nom": "Câble de dérailleur", "prix": 4, "quantite": 15 }
+  {
+    "id": "1",
+    "nom": "Chambre à air",
+    "prix": 6,
+    "quantite": 20
+  },
+  {
+    "id": "2",
+    "nom": "Freins",
+    "prix": 10,
+    "quantite": 30
+  },
+  {
+    "id": "3",
+    "nom": "Câble de dérailleur",
+    "prix": 4,
+    "quantite": 15
+  },
+  {
+    "id": "f57150af-c4eb-4a62-aff8-9a9699874fd0",
+    "nom": "Selle",
+    "prix": 25,
+    "quantite": 4
+  }
 ]
