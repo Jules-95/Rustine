@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import { NButton, NInput, NInputNumber, NTable, NAlert } from "naive-ui";
 import type { Piece, PieceInput } from "@/types/Piece";
+import BoutonLogout from "@/components/BoutonLogout.vue";
 
 const pieces = ref<Piece[]>([]);
 const erreur = ref("");
@@ -17,14 +18,18 @@ async function charger() {
 }
 
 async function ajouter() {
-    // Validation coté front : Pas de champ vide 
-    if (nom.value.trim() === '' || prix.value === null || quantite.value === null) {
-        erreur.value = 'Tous les champs sont obligatoires';
-        return;
-    }
+  // Validation coté front : Pas de champ vide
+  if (
+    nom.value.trim() === "" ||
+    prix.value === null ||
+    quantite.value === null
+  ) {
+    erreur.value = "Tous les champs sont obligatoires";
+    return;
+  }
   const donnees: PieceInput = {
     nom: nom.value,
-    prix: prix.value, 
+    prix: prix.value,
     quantite: quantite.value,
   };
 
@@ -48,9 +53,13 @@ async function ajouter() {
 }
 
 async function modifier(piece: Piece) {
-    if (piece.nom.trim() == '' || piece.prix === null || piece.quantite === null) {
-        erreur.value = 'Tous les champs sont obligatoires'
-    }
+  if (
+    piece.nom.trim() == "" ||
+    piece.prix === null ||
+    piece.quantite === null
+  ) {
+    erreur.value = "Tous les champs sont obligatoires";
+  }
   const donnees: PieceInput = {
     nom: piece.nom,
     prix: piece.prix,
@@ -88,7 +97,10 @@ onMounted(charger);
 
 <template>
   <main class="max-w-3xl mx-auto p-4">
-    <h1 class="text-2xl font-bold mb-4">Stock des pièces</h1>
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-2xl font-bold">Stock des pièces</h1>
+      <BoutonLogout />
+    </div>
 
     <n-alert v-if="erreur" type="error" class="mb-4">{{ erreur }}</n-alert>
 
