@@ -4,7 +4,7 @@ import { z } from 'zod';
 // Pas d'id, le serveur le génère avec randomUUID (PieceService)
 export const pieceInputSchema = z.object({
     nom: z.string().trim().min(1, 'Nom obligatoire'), 
-    prix: z.number().min(0, 'Pas de prix negatif'),
+    prix: z.number().positive('Le prix doit être superieur à 0'),
     quantite: z.number().int().min(0, 'Pas de quantité négative')
 }); 
 

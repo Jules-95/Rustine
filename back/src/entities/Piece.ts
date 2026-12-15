@@ -34,8 +34,8 @@ export class Piece {
         if (nom.trim() === '') {
             throw new Error('Nom obligatoire');
         } 
-        if (prix < 0) {
-            throw new Error('Pas de prix négatif')
+        if (prix <= 0) {
+            throw new Error('Le prix doit être supérieur à 0')
         }
         if (quantite < 0) {
             throw new Error('Pas de quantité négative')

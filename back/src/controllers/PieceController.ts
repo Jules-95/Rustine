@@ -17,7 +17,9 @@ export class PieceController {
             const piece = await this.service.creer(donnees);
             return reply.status(201).send(piece);
         } catch (erreur: any) {
-            return reply.status(400).send({ message: erreur.message});
+            // Erreur Zod : Je garde que le message 
+            const message = erreur.issues ? erreur.issues[0].message : erreur.message;
+            return reply.status(400).send({ message });
         }
     }
 

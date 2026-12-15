@@ -1,11 +1,11 @@
-import { randomUUID } from 'node:crypto';
-import { Piece } from '../entities/Piece';
-import { IPieceRepository } from '../repositories/IPieceRepository';
-import { PieceInput } from '../schemas/piece.schema';
+import { randomUUID } from "node:crypto";
+import { Piece } from "../entities/Piece";
+import { IPieceRepository } from "../repositories/IPieceRepository";
+import { PieceInput } from "../schemas/piece.schema";
 
 // Logique applicative des pièces : orchestre l'entité et le repository
 export class PieceService {
-    // Injection de dépendnace : le reposi est fourni de l'exterieur (server.ts )
+  // Injection de dépendnace : le reposi est fourni de l'exterieur (server.ts )
   constructor(private readonly repository: IPieceRepository) {}
 
   async lister(): Promise<Piece[]> {
@@ -16,12 +16,19 @@ export class PieceService {
     // Pas deux pièces avec le m^me nom
     // Idée faudrait rediriger vers modifier pour mettre à jours les qtés
     const pieces = await this.repository.findAll();
-    const existe = pieces.find((p) => p.nom.toLowerCase() === donnees.nom.toLowerCase());
-    if (existe) {
-        throw new Error('Cette pièce existe déja')
+    const doublon = pieces.find(
+      (p) => p.nom.toLowerCase() === donnees.nom.toLowerCase(),
+    );
+    if (doublon) {
+      throw new Error("Cette pièce existe déja");
     }
-    // l'entité verifie les règles métiers, si elle échoue, rien est enregistré 
-    const piece = new Piece(randomUUID(), donnees.nom, donnees.prix, donnees.quantite);
+    // l'entité verifie les règles métiers, si elle échoue, rien est enregistré
+    const piece = new Piece(
+      randomUUID(),
+      donnees.nom,
+      donnees.prix,
+      donnees.quantite,
+    );
     await this.repository.save(piece);
     return piece;
   }
@@ -31,6 +38,16 @@ export class PieceService {
     if (!piece) {
       return null;
     }
+
+    // Règle metier : comme pour create - Pas de doublon de nom de piece
+    const pieces = await this.repository.findAll();
+    const doublon = pieces.find(
+      (p) => p.id !== id && p.nom.toLowerCase() === donnees.nom.toLowerCase(),
+    );
+    if (doublon) {
+      throw new Error("Cette pièce existe déjà");
+    }
+
     piece.modifier(donnees.nom, donnees.prix, donnees.quantite);
     await this.repository.save(piece);
     return piece;
