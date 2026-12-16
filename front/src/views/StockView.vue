@@ -14,6 +14,7 @@ const prix = ref<number | null>(0);
 const quantite = ref<number | null>(0);
 const router = useRouter();
 const token = localStorage.getItem("token");
+const estResponsable = localStorage.getItem("role") === "responsable";
 
 async function charger() {
   const res = await fetch("/api/pieces", {
@@ -75,7 +76,7 @@ async function modifier(piece: Piece) {
     piece.quantite === null
   ) {
     erreur.value = "Tous les champs sont obligatoires";
-    return
+    return;
   }
   const donnees: PieceInput = {
     nom: piece.nom,
@@ -127,8 +128,11 @@ onMounted(charger);
 
     <n-alert v-if="erreur" type="error" class="mb-4">{{ erreur }}</n-alert>
 
-    <h2 class="text-lg font-semibold mb-2">Ajouter une pièce</h2>
+    <h2 v-if="estResponsable" class="text-lg font-semibold mb-2">
+      Ajouter une pièce
+    </h2>
     <form
+      v-if="estResponsable"
       class="flex flex-col gap-3 sm:flex-row sm:items-end mb-8"
       @submit.prevent="ajouter"
     >
@@ -155,36 +159,49 @@ onMounted(charger);
             <th>Nom</th>
             <th>Prix (€)</th>
             <th>Quantité</th>
-            <th>Actions</th>
+            <th v-if="estResponsable">Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="piece in pieces" :key="piece.id">
-            <td><n-input v-model:value="piece.nom" size="small" /></td>
-            <td>
-              <n-input-number
-                v-model:value="piece.prix"
-                :min="0"
-                size="small"
-              />
-            </td>
-            <td>
-              <n-input-number
-                v-model:value="piece.quantite"
-                :min="0"
-                size="small"
-              />
-            </td>
-            <td>
-              <div class="flex gap-2">
-                <n-button size="small" type="primary" @click="modifier(piece)"
-                  >Enregistrer</n-button
-                >
-                <n-button size="small" type="error" @click="supprimer(piece.id)"
-                  >Supprimer</n-button
-                >
-              </div>
-            </td>
+            <!-- Responsable : champs modifiables -->
+            <template v-if="estResponsable">
+              <td><n-input v-model:value="piece.nom" size="small" /></td>
+              <td>
+                <n-input-number
+                  v-model:value="piece.prix"
+                  :min="0"
+                  size="small"
+                />
+              </td>
+              <td>
+                <n-input-number
+                  v-model:value="piece.quantite"
+                  :min="0"
+                  size="small"
+                />
+              </td>
+              <td>
+                <div class="flex gap-2">
+                  <n-button size="small" type="primary" @click="modifier(piece)"
+                    >Enregistrer</n-button
+                  >
+                  <n-button
+                    size="small"
+                    type="error"
+                    @click="supprimer(piece.id)"
+                    >Supprimer</n-button
+                  >
+                </div>
+              </td>
+            </template>
+
+            <!-- Mécanicien : lecture seule -->
+            <template v-else>
+              <td>{{ piece.nom }}</td>
+              <td>{{ piece.prix }} €</td>
+              <td>{{ piece.quantite }}</td>
+            </template>
           </tr>
         </tbody>
       </n-table>
