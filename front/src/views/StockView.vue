@@ -2,6 +2,7 @@
 import { ref, onMounted } from "vue";
 import { NButton, NInput, NInputNumber, NTable, NAlert } from "naive-ui";
 import type { Piece, PieceInput } from "@/types/Piece";
+import { useRouter } from "vue-router";
 import BoutonLogout from "@/components/BoutonLogout.vue";
 
 const pieces = ref<Piece[]>([]);
@@ -11,9 +12,21 @@ const erreur = ref("");
 const nom = ref("");
 const prix = ref<number | null>(0);
 const quantite = ref<number | null>(0);
+const router = useRouter();
+const token = localStorage.getItem("token");
 
 async function charger() {
-  const res = await fetch("/api/pieces");
+  const res = await fetch("/api/pieces", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  // Session expirée (serveur redémarer) -> Retour login
+  if (res.status === 401) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    router.push("/");
+    return;
+  }
   pieces.value = await res.json();
 }
 
@@ -35,7 +48,10 @@ async function ajouter() {
 
   const res = await fetch("/api/pieces", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
     body: JSON.stringify(donnees),
   });
 
@@ -54,11 +70,12 @@ async function ajouter() {
 
 async function modifier(piece: Piece) {
   if (
-    piece.nom.trim() == "" ||
+    piece.nom.trim() === "" ||
     piece.prix === null ||
     piece.quantite === null
   ) {
     erreur.value = "Tous les champs sont obligatoires";
+    return
   }
   const donnees: PieceInput = {
     nom: piece.nom,
@@ -68,7 +85,10 @@ async function modifier(piece: Piece) {
 
   const res = await fetch(`/api/pieces/${piece.id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
     body: JSON.stringify(donnees),
   });
 
@@ -83,7 +103,10 @@ async function modifier(piece: Piece) {
 }
 
 async function supprimer(id: string) {
-  const res = await fetch(`/api/pieces/${id}`, { method: "DELETE" });
+  const res = await fetch(`/api/pieces/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
   if (!res.ok) {
     const data = await res.json();
     erreur.value = data.message;

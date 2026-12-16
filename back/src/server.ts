@@ -21,7 +21,7 @@ const authController = new AuthController(authService);
 async function start() {
   await app.register(cors, { origin: true });
 
-  pieceRoutes(app, pieceController);
+  pieceRoutes(app, pieceController, authService);
   authRoutes(app, authController);
 
   await app.listen({ port: 3000, host: "0.0.0.0" });

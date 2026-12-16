@@ -56,7 +56,7 @@ async function seConnecter() {
         </div>
         <div>
           <span class="text-sm">Mot de passe</span>
-          <n-input v-model:value="motDePasse" 
+          <n-input v-model:value="motDePasse" type="password" 
           placeholder="Entrer votre mot de passe" />
         </div>
         <n-button type="primary" attr-type="submit">Se connecter</n-button>
