@@ -1,0 +1,20 @@
+[
+  {
+    "id": "1",
+    "email": "client@rustine.fr",
+    "motDePasseHash": "$2b$10$ob2m6htlETAEJ700RBHOm.VCGP.K1Xj5cGAReE32uCgvSZDVXXp/i",
+    "role": "client"
+  },
+  {
+    "id": "2",
+    "email": "mecanicien@rustine.fr",
+    "motDePasseHash": "$2b$10$ob2m6htlETAEJ700RBHOm.VCGP.K1Xj5cGAReE32uCgvSZDVXXp/i",
+    "role": "mecanicien"
+  },
+  {
+    "id": "3",
+    "email": "responsable@rustine.fr",
+    "motDePasseHash": "$2b$10$ob2m6htlETAEJ700RBHOm.VCGP.K1Xj5cGAReE32uCgvSZDVXXp/i",
+    "role": "responsable"
+  }
+]

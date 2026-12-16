@@ -2,6 +2,8 @@
 import { ref, onMounted } from "vue";
 import { NButton, NInput, NInputNumber, NTable, NAlert } from "naive-ui";
 import type { Piece, PieceInput } from "@/types/Piece";
+import { useRouter } from "vue-router";
+import BoutonLogout from "@/components/BoutonLogout.vue";
 
 const pieces = ref<Piece[]>([]);
 const erreur = ref("");
@@ -10,27 +12,47 @@ const erreur = ref("");
 const nom = ref("");
 const prix = ref<number | null>(0);
 const quantite = ref<number | null>(0);
+const router = useRouter();
+const token = localStorage.getItem("token");
+const estResponsable = localStorage.getItem("role") === "responsable";
 
 async function charger() {
-  const res = await fetch("/api/pieces");
+  const res = await fetch("/api/pieces", {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+
+  // Session expirée (serveur redémarer) -> Retour login
+  if (res.status === 401) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("role");
+    router.push("/");
+    return;
+  }
   pieces.value = await res.json();
 }
 
 async function ajouter() {
-    // Validation coté front : Pas de champ vide 
-    if (nom.value.trim() === '' || prix.value === null || quantite.value === null) {
-        erreur.value = 'Tous les champs sont obligatoires';
-        return;
-    }
+  // Validation coté front : Pas de champ vide
+  if (
+    nom.value.trim() === "" ||
+    prix.value === null ||
+    quantite.value === null
+  ) {
+    erreur.value = "Tous les champs sont obligatoires";
+    return;
+  }
   const donnees: PieceInput = {
     nom: nom.value,
-    prix: prix.value, 
+    prix: prix.value,
     quantite: quantite.value,
   };
 
   const res = await fetch("/api/pieces", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
     body: JSON.stringify(donnees),
   });
 
@@ -48,9 +70,14 @@ async function ajouter() {
 }
 
 async function modifier(piece: Piece) {
-    if (piece.nom.trim() == '' || piece.prix === null || piece.quantite === null) {
-        erreur.value = 'Tous les champs sont obligatoires'
-    }
+  if (
+    piece.nom.trim() === "" ||
+    piece.prix === null ||
+    piece.quantite === null
+  ) {
+    erreur.value = "Tous les champs sont obligatoires";
+    return;
+  }
   const donnees: PieceInput = {
     nom: piece.nom,
     prix: piece.prix,
@@ -59,7 +86,10 @@ async function modifier(piece: Piece) {
 
   const res = await fetch(`/api/pieces/${piece.id}`, {
     method: "PUT",
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
     body: JSON.stringify(donnees),
   });
 
@@ -74,7 +104,10 @@ async function modifier(piece: Piece) {
 }
 
 async function supprimer(id: string) {
-  const res = await fetch(`/api/pieces/${id}`, { method: "DELETE" });
+  const res = await fetch(`/api/pieces/${id}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${token}` },
+  });
   if (!res.ok) {
     const data = await res.json();
     erreur.value = data.message;
@@ -88,12 +121,18 @@ onMounted(charger);
 
 <template>
   <main class="max-w-3xl mx-auto p-4">
-    <h1 class="text-2xl font-bold mb-4">Stock des pièces</h1>
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-2xl font-bold">Stock des pièces</h1>
+      <BoutonLogout />
+    </div>
 
     <n-alert v-if="erreur" type="error" class="mb-4">{{ erreur }}</n-alert>
 
-    <h2 class="text-lg font-semibold mb-2">Ajouter une pièce</h2>
+    <h2 v-if="estResponsable" class="text-lg font-semibold mb-2">
+      Ajouter une pièce
+    </h2>
     <form
+      v-if="estResponsable"
       class="flex flex-col gap-3 sm:flex-row sm:items-end mb-8"
       @submit.prevent="ajouter"
     >
@@ -120,36 +159,49 @@ onMounted(charger);
             <th>Nom</th>
             <th>Prix (€)</th>
             <th>Quantité</th>
-            <th>Actions</th>
+            <th v-if="estResponsable">Actions</th>
           </tr>
         </thead>
         <tbody>
           <tr v-for="piece in pieces" :key="piece.id">
-            <td><n-input v-model:value="piece.nom" size="small" /></td>
-            <td>
-              <n-input-number
-                v-model:value="piece.prix"
-                :min="0"
-                size="small"
-              />
-            </td>
-            <td>
-              <n-input-number
-                v-model:value="piece.quantite"
-                :min="0"
-                size="small"
-              />
-            </td>
-            <td>
-              <div class="flex gap-2">
-                <n-button size="small" type="primary" @click="modifier(piece)"
-                  >Enregistrer</n-button
-                >
-                <n-button size="small" type="error" @click="supprimer(piece.id)"
-                  >Supprimer</n-button
-                >
-              </div>
-            </td>
+            <!-- Responsable : champs modifiables -->
+            <template v-if="estResponsable">
+              <td><n-input v-model:value="piece.nom" size="small" /></td>
+              <td>
+                <n-input-number
+                  v-model:value="piece.prix"
+                  :min="0"
+                  size="small"
+                />
+              </td>
+              <td>
+                <n-input-number
+                  v-model:value="piece.quantite"
+                  :min="0"
+                  size="small"
+                />
+              </td>
+              <td>
+                <div class="flex gap-2">
+                  <n-button size="small" type="primary" @click="modifier(piece)"
+                    >Enregistrer</n-button
+                  >
+                  <n-button
+                    size="small"
+                    type="error"
+                    @click="supprimer(piece.id)"
+                    >Supprimer</n-button
+                  >
+                </div>
+              </td>
+            </template>
+
+            <!-- Mécanicien : lecture seule -->
+            <template v-else>
+              <td>{{ piece.nom }}</td>
+              <td>{{ piece.prix }} €</td>
+              <td>{{ piece.quantite }}</td>
+            </template>
           </tr>
         </tbody>
       </n-table>
